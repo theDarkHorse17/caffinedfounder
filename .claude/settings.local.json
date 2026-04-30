@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"D:\\\\\\\\Content\\\\\\\\CaffinedFounder\\\\\\\\dashboard\")",
+      "Bash(node -e ':*)",
+      "Bash(node --check server.js)",
+      "Bash(node server.js)",
+      "Bash(curl -s http://localhost:3333/)",
+      "Bash(python build_tracker.py)",
+      "Read(//c/Users/user/.claude/plugins/cache/anthropic-agent-skills/example-skills/7029232b9212/skills/xlsx/**)",
+      "Bash(python scripts/recalc.py \"D:/Content/CaffinedFounder/analytics/content-distribution-tracker.xlsx\")"
+    ]
+  }
+}

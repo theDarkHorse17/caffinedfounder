@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CaffinedFounder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- Mobile top bar -->
+    <header class="mobile-header">
+      <button class="burger" onclick="toggleSidebar()">☰</button>
+      <span class="mobile-title">⚡ caffinedfounder</span>
+      <span></span>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-bolt">⚡</span>
+        <span>caffinedfounder</span>
+      </div>
+
+      <ul class="nav-list">
+        <li><button class="nav-btn active" data-section="home" onclick="navigate('home')">
+          <span class="nav-icon">⌂</span> Home
+        </button></li>
+        <li><button class="nav-btn" data-section="scripts" onclick="navigate('scripts')">
+          <span class="nav-icon">✎</span> Scripts
+        </button></li>
+        <li><button class="nav-btn" data-section="posts" onclick="navigate('posts')">
+          <span class="nav-icon">◈</span> Posts
+        </button></li>
+        <li><button class="nav-btn" data-section="ideas" onclick="navigate('ideas')">
+          <span class="nav-icon">✦</span> Ideas
+        </button></li>
+        <li><button class="nav-btn" data-section="docs" onclick="navigate('docs')">
+          <span class="nav-icon">❖</span> Docs
+        </button></li>
+        <li><button class="nav-btn" data-section="analytics" onclick="navigate('analytics')">
+          <span class="nav-icon">◉</span> Analytics
+        </button></li>
+      </ul>
+
+      <div class="sidebar-bottom">
+        <div class="follower-chip">
+          <span id="follower-count">—</span>
+          <span class="follower-label"> / 10k</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main content area -->
+    <main class="main" id="main">
+
+      <!-- HOME -->
+      <section class="section active" id="section-home">
+        <div class="section-header">
+          <div>
+            <h1>Home</h1>
+            <p class="section-subtitle" id="today-date"></p>
+          </div>
+        </div>
+        <div class="stats-grid" id="stats-grid"></div>
+        <div id="progress-card"></div>
+        <div class="phase-grid" id="phase-grid"></div>
+        <h3 class="subheading">Quick Access</h3>
+        <div class="quick-docs" id="quick-docs"></div>
+      </section>
+
+      <!-- SCRIPTS -->
+      <section class="section" id="section-scripts">
+        <div class="section-header">
+          <h1>Scripts</h1>
+          <button class="btn-primary" onclick="showNewFileModal('scripts/drafts', 'New Script')">+ New Script</button>
+        </div>
+        <div class="two-col">
+          <div class="col-panel">
+            <div class="col-title">Drafts <span class="col-count" id="drafts-count"></span></div>
+            <div id="scripts-drafts-list" class="file-list"></div>
+          </div>
+          <div class="col-panel">
+            <div class="col-title">Published <span class="col-count" id="published-count"></span></div>
+            <div id="scripts-published-list" class="file-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- POSTS -->
+      <section class="section" id="section-posts">
+        <div class="section-header">
+          <h1>Posts</h1>
+          <button class="btn-primary" id="posts-new-btn" onclick="showNewFileModal('posts/reels', 'New Reel')">+ New Post</button>
+        </div>
+        <div class="tab-bar" id="posts-tabs">
+          <button class="tab active" data-tab="reels" onclick="switchPostTab('reels')">Reels</button>
+          <button class="tab" data-tab="carousels" onclick="switchPostTab('carousels')">Carousels</button>
+          <button class="tab" data-tab="captions" onclick="switchPostTab('captions')">Captions</button>
+        </div>
+        <div id="posts-content" class="file-list" style="margin-top:16px"></div>
+      </section>
+
+      <!-- IDEAS -->
+      <section class="section" id="section-ideas">
+        <div class="section-header">
+          <h1>Ideas</h1>
+        </div>
+        <div class="idea-capture">
+          <textarea
+            class="idea-input"
+            id="idea-input"
+            placeholder="Drop a raw idea... don't filter it.&#10;&#10;One-liner, angle, half-baked thought — capture it now. Hit Ctrl+Enter to save."
+          ></textarea>
+          <div class="idea-actions">
+            <input type="text" class="idea-title-input" id="idea-title" placeholder="Title (auto if blank)">
+            <button class="btn-primary" onclick="captureIdea()">Capture →</button>
+          </div>
+        </div>
+        <h3 class="subheading">Saved Ideas</h3>
+        <div id="ideas-list" class="file-list"></div>
+      </section>
+
+      <!-- DOCS -->
+      <section class="section" id="section-docs">
+        <div class="section-header">
+          <h1>Docs</h1>
+          <p class="section-subtitle">Core strategy documents — tap to read or edit</p>
+        </div>
+        <div class="doc-cards" id="doc-cards"></div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="section" id="section-analytics">
+        <div class="section-header">
+          <h1>Analytics</h1>
+          <button class="btn-primary" onclick="showNewFileModal('analytics', 'New Review')">+ New Review</button>
+        </div>
+        <div id="analytics-list" class="file-list"></div>
+      </section>
+
+    </main>
+
+    <!-- File viewer/editor panel -->
+    <div class="panel-overlay" id="panel-overlay" onclick="closePanel()"></div>
+    <aside class="file-panel" id="file-panel">
+      <div class="panel-header">
+        <span class="panel-title" id="panel-title">—</span>
+        <div class="panel-actions">
+          <button class="btn-icon" id="btn-edit" onclick="toggleEditMode()">Edit</button>
+          <button class="btn-icon btn-save" id="btn-save" onclick="saveCurrentFile()" style="display:none">Save</button>
+          <button class="btn-icon btn-close" onclick="closePanel()">✕</button>
+        </div>
+      </div>
+      <div class="panel-body" id="panel-body"></div>
+    </aside>
+
+    <!-- New file modal -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <h3 class="modal-title" id="modal-title">New File</h3>
+        <input type="text" class="modal-input" id="modal-filename" placeholder="filename.md">
+        <textarea class="modal-textarea" id="modal-content" placeholder="Content (optional — you can edit after creating)..."></textarea>
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" onclick="createNewFile()">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

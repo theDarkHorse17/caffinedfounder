@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Carousel — Why You're Attracted to Familiar Pain</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a1a;
+    font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    min-height: 100vh;
+    color: #F5F0E8;
+  }
+
+  h1 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #C4A35A;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: #777;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+  }
+
+  .carousel-container {
+    position: relative;
+    width: 540px;
+    max-width: 95vw;
+  }
+
+  .slide {
+    aspect-ratio: 4 / 5;
+    background: #0d0d0d;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 50px;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at center, rgba(196,163,90,0.03) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Slide number indicator */
+  .slide-number {
+    position: absolute;
+    top: 28px;
+    right: 32px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #444;
+    text-transform: uppercase;
+  }
+
+  /* Branding watermark */
+  .watermark {
+    position: absolute;
+    bottom: 28px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #333;
+    text-transform: uppercase;
+  }
+
+  /* Typography */
+  .slide .main-text {
+    font-weight: 700;
+    line-height: 1.5;
+    color: #F5F0E8;
+    z-index: 1;
+  }
+
+  .slide .main-text .gold { color: #C4A35A; }
+  .slide .main-text em { font-style: italic; color: #C4A35A; }
+
+  /* Slide-specific sizing */
+  .slide-1 .main-text { font-size: 2rem; font-weight: 800; line-height: 1.4; }
+  .slide-2 .main-text { font-size: 1.6rem; line-height: 1.55; }
+  .slide-3 .main-text { font-size: 1.25rem; line-height: 1.6; }
+  .slide-3 .stack { margin-top: 16px; }
+  .slide-3 .stack span { display: block; font-weight: 500; font-size: 1.05rem; line-height: 1.7; color: #aaa; }
+  .slide-4 .main-text { font-size: 2.2rem; font-weight: 900; line-height: 1.3; }
+  .slide-5 .main-text { font-size: 1.3rem; line-height: 1.55; }
+  .slide-5 .indent-list { margin-top: 18px; text-align: left; display: inline-block; }
+  .slide-5 .indent-list span { display: block; font-weight: 500; font-size: 1.1rem; line-height: 1.8; color: #ccc; padding-left: 20px; }
+  .slide-6 .main-text { font-size: 1.35rem; line-height: 1.6; }
+  .slide-6 .beat { display: block; margin: 20px 0; font-weight: 800; color: #C4A35A; font-size: 1.3rem; }
+  .slide-7 .main-text { font-size: 1.7rem; font-weight: 700; line-height: 2.2; }
+  .slide-8 .main-text { font-size: 1.7rem; font-weight: 700; line-height: 1.6; }
+  .slide-9 .main-text { font-size: 1.5rem; font-weight: 700; line-height: 1.55; }
+  .slide-9 .save-prompt {
+    margin-top: 32px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    font-style: italic;
+    color: #666;
+    line-height: 1.5;
+    z-index: 1;
+  }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    width: 100%;
+  }
+
+  .nav button {
+    background: none;
+    border: 1px solid #333;
+    color: #F5F0E8;
+    padding: 10px 28px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+  }
+
+  .nav button:hover { border-color: #C4A35A; color: #C4A35A; }
+  .nav button:disabled { opacity: 0.25; cursor: default; border-color: #333; color: #F5F0E8; }
+
+  .dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #333;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .dot.active { background: #C4A35A; }
+
+  /* Caption section */
+  .caption-section {
+    margin-top: 48px;
+    width: 540px;
+    max-width: 95vw;
+    padding: 32px;
+    border: 1px solid #222;
+    border-radius: 4px;
+    background: #111;
+  }
+
+  .caption-section h2 {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #C4A35A;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  .caption-text {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: #bbb;
+    white-space: pre-line;
+  }
+
+  .caption-text .hashtags { color: #666; }
+
+  .copy-btn {
+    margin-top: 20px;
+    background: none;
+    border: 1px solid #333;
+    color: #F5F0E8;
+    padding: 8px 20px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+  }
+
+  .copy-btn:hover { border-color: #C4A35A; color: #C4A35A; }
+
+  /* Pin comment */
+  .pin-comment {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #222;
+    font-size: 0.8rem;
+    color: #555;
+  }
+
+  .pin-comment strong { color: #777; }
+</style>
+</head>
+<body>
+
+<h1>@caffinedfounder</h1>
+<p class="subtitle">Introspection 71 / 365</p>
+
+<div class="carousel-container">
+
+  <!-- SLIDE 01 — HOOK -->
+  <div class="slide slide-1 active" id="slide-1">
+    <span class="slide-number">01 / 09</span>
+    <p class="main-text">
+      You are not into toxic people.<br /><br />
+      You are addicted to <em>familiar pain.</em>
+    </p>
+    <span class="watermark">@caffinedfounder</span>
+  </div>
+
+  <!-- SLIDE 02 — THE SETUP -->
+  <div class="slide slide-2" id="slide-2">
+    <span class="slide-number">02 / 09</span>
+    <p class="main-text">
+      Your brain is not drawn to love.<br /><br />
+      It is drawn to what it<br /><em>already knows.</em>
+    </p>
+    <span class="watermark">@caffinedfounder</span>
+  </div>
+
+  <!-- SLIDE 03 — THE MECHANISM -->
+  <div class="slide slide-3" id="slide-3">
+    <span class="slide-number">03 / 09</span>
+    <div class="main-text">
+      Exposure to a pattern long enough<br />rewires your preferences.
+      <div class="stack">
+        <span>Not your values.</span>
+        <span>Not your standards.</span>
+        <span>Your gut reaction to what feels <em>normal.</em></span>
+      </div>
+    </div>
+    <span class="watermark">@caffinedfounder</span>
+  </div>
+
+  <!-- SLIDE 04 — THE KEY INSIGHT -->
+  <div class="slide slide-4" id="slide-4">
+    <span class="slide-number">04 / 09</span>
+    <p class="main-text">
+      <span class="gold">Normal</span> is not<br />the same as good.
+    </p>
+    <span class="watermark">@caffinedfounder</span>
+  </div>
+
+  <!-- SLIDE 05 — THE CONSEQUENCE -->
+  <div class="slide slide-5" id="slide-5">
+    <span class="slide-number">05 / 09</span>
+    <div class="main-text">
+      If chaos was the weather<br />you grew up in —
+      <div class="indent-list">
+        <span>calm will feel boring.</span>
+        <span>safe will feel suspicious.</span>
+        <span>stable will feel like settling.</span>
+      </div>
+    </div>
+    <span class="watermark">@caffinedfounder</span>
+  </div>
+
+  <!-- SLIDE 06 — THE REFRAME -->
+  <div class="slide slide-6" id="slide-6">
+    <span class="slide-number">06 / 09</span>
+    <div class="main-text">
+      When you say "I have a type" —
+      <span class="beat">go deeper.</span>
+      What pattern did you absorb<br />
+      before you were old enough<br />to question it?
+    </div>
+    <span class="watermark">@caffinedfounder</span>
+  </div>
+
+  <!-- SLIDE 07 — THE FLIP -->
+  <div class="slide slide-7" id="slide-7">
+    <span class="slide-number">07 / 09</span>
+    <p class="main-text">
+      What feels like attraction<br /><br />
+      might just be<br /><br />
+      <em>recognition.</em>
+    </p>
+    <span class="watermark">@caffinedfounder</span>
+  </div>
+
+  <!-- SLIDE 08 — THE CLOSER -->
+  <div class="slide slide-8" id="slide-8">
+    <span class="slide-number">08 / 09</span>
+    <p class="main-text">
+      Recognition is not a compass.<br /><br />
+      It is just a memory.
+    </p>
+    <span class="watermark">@caffinedfounder</span>
+  </div>
+
+  <!-- SLIDE 09 — CTA -->
+  <div class="slide slide-9" id="slide-9">
+    <span class="slide-number">09 / 09</span>
+    <p class="main-text">
+      Ask yourself what you<br />actually want.<br /><br />
+      Most people never do.
+    </p>
+    <p class="save-prompt">Save this for the moment someone<br />feels "right" for all the wrong reasons.</p>
+    <span class="watermark">@caffinedfounder</span>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav">
+    <button id="prevBtn" disabled onclick="navigate(-1)">← Prev</button>
+    <div class="dots" id="dots"></div>
+    <button id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+</div>
+
+<!-- Caption section -->
+<div class="caption-section">
+  <h2>Caption — Copy &amp; Paste</h2>
+  <div class="caption-text" id="captionText">Recognition is not a compass. It is just a memory.
+
+Introspection 71/365
+
+What pattern did you absorb before you were old enough to question it?
+
+<span class="hashtags">#selfawareness #attachmentstyles #healingjourney #firstprinciples #caffinedfounder</span></div>
+  <button class="copy-btn" onclick="copyCaption()">Copy caption</button>
+  <div class="pin-comment">
+    <strong>Pin comment:</strong> "Share with someone who keeps ending up in the same situation."
+  </div>
+</div>
+
+<script>
+  var current = 0;
+  var total = 9;
+  var dotsContainer = document.getElementById('dots');
+
+  // Build dots
+  for (var i = 0; i < total; i++) {
+    var d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.setAttribute('data-index', i);
+    d.onclick = function() { goTo(parseInt(this.getAttribute('data-index'))); };
+    dotsContainer.appendChild(d);
+  }
+
+  function goTo(index) {
+    document.querySelectorAll('.slide')[current].classList.remove('active');
+    document.querySelectorAll('.dot')[current].classList.remove('active');
+    current = index;
+    document.querySelectorAll('.slide')[current].classList.add('active');
+    document.querySelectorAll('.dot')[current].classList.add('active');
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === total - 1;
+  }
+
+  function navigate(dir) {
+    var next = current + dir;
+    if (next >= 0 && next < total) goTo(next);
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') navigate(-1);
+    if (e.key === 'ArrowRight') navigate(1);
+  });
+
+  function copyCaption() {
+    var text = "Recognition is not a compass. It is just a memory.\n\nIntrospection 71/365\n\nWhat pattern did you absorb before you were old enough to question it?\n\n#selfawareness #attachmentstyles #healingjourney #firstprinciples #caffinedfounder";
+    navigator.clipboard.writeText(text).then(function() {
+      var btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(function() { btn.textContent = 'Copy caption'; }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
